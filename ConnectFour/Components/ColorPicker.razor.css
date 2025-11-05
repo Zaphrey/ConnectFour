@@ -1,0 +1,35 @@
+
+.color-picker {
+    display: block;
+}
+
+.color-picker div {
+    aspect-ratio: 1;
+    width: 12em;
+}
+
+.color-picker label {
+    display: block;
+    width: calc(12em - 3em);
+    margin-bottom: 2em;
+}
+
+.mixed-input {
+    width: calc(12em - 3em);
+    height: 1em;
+    display: grid;
+    grid-template-columns: 1fr 4ch;
+}
+
+.mixed-input input[type="range"] {
+    grid-column: 1 / 2;
+    width: 100%;
+}
+
+.mixed-input input[type="number"] {
+    grid-column: 2 / 3;
+    width: 100%;
+    -webkit-appearance: textfield;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}

@@ -1,0 +1,132 @@
+@using System.Drawing
+@inject GameState State
+@inject IJSRuntime JS
+
+<HeadContent>
+    <style>
+        article {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+        }
+    </style>
+</HeadContent>
+
+<div>
+    <nav>
+        @for (byte i = 0; i < 7; i++)
+        {
+            var col = i;
+            <span title="Click to play a piece" @onclick="() => PlayPiece(col)">🔽</span>
+        }
+    </nav>
+
+    <article>
+        @winnerMessage  <button style="@ResetStyle" @onclick="ResetGame">Reset the game</button>
+        <br />
+        <span class="alert-danger">@errorMessage</span>
+        <span class="alert-info">@CurrentTurn</span>
+    </article>
+
+    <div>
+        <div class="board" style="border-left: 10px solid @boardColor;">
+        @for (var i = 0; i < 42; i++)
+        {
+            <span class="container">
+                <span style="box-shadow: 0 0 0 3em @boardColor;"></span>
+            </span>
+        }
+        </div>
+
+        @for (var i = 0; i < 42; i++)
+        {
+            <span id="piece-@i" class="@pieces[i]"
+                style="@(!string.IsNullOrEmpty(pieces[i]) ? (i % 2 == 0 ? $"background-color: { player1Color }; box-shadow: 0 0 0 4px { player1Color }" 
+                : $"background-color: { player2Color }; box-shadow: 0 0 0 4px { player2Color }") : "")">
+            </span>
+        }
+    </div>
+</div>
+
+<ColorPicker @rendermode="InteractiveServer" OnColorSent="HandlePlayer1Color" name="Player 1 Color" hue="360" saturation="50" luminance="50" />
+<ColorPicker @rendermode="InteractiveServer" OnColorSent="HandlePlayer2Color" name="Player 2 Color" hue="55" saturation="50" luminance="50" />
+<ColorPicker @rendermode="InteractiveServer" OnColorSent="HandleBoardColor" name="Board Color" hue="200" saturation="50" luminance="30" />
+
+@code {
+    protected override void OnInitialized()
+    {
+        State.ResetBoard();
+    }
+
+    public string player1Color { get; set; } = string.Empty;
+
+    private void HandlePlayer1Color(string value)
+    {
+        player1Color = value;
+    }
+
+    public string player2Color { get; set; } = string.Empty;
+    
+    private void HandlePlayer2Color(string value)
+    {
+        player2Color = value;
+    }
+
+    public string boardColor { get; set; } = string.Empty;
+
+    private void HandleBoardColor(string value)
+    {
+        boardColor = value;
+    }
+    
+    [Parameter]
+    public Color BoardColor { get; set; } = ColorTranslator.FromHtml("yellow");
+
+    [Parameter]
+    public Color Player1Color { get; set; } = ColorTranslator.FromHtml("red");
+    
+    [Parameter]
+    public Color Player2Color { get; set; } = ColorTranslator.FromHtml("blue");
+
+    private string[] pieces = new string[42];
+    private string winnerMessage = string.Empty;
+    private string errorMessage = string.Empty;
+
+    private void PlayPiece(byte col)
+    {
+        errorMessage = string.Empty;
+        try {
+            var player = State.PlayerTurn;
+            var turn = State.CurrentTurn;
+            var landingRow = State.PlayPiece(col);
+            pieces[turn] = $"player{player} col{col} drop{landingRow}";
+
+            winnerMessage = State.CheckForWin() switch
+            {
+                GameState.WinState.Player1_Wins => "Player 1 Wins!",
+                GameState.WinState.Player2_Wins => "Player 2 Wins!",
+                GameState.WinState.Tie => "It's a tie!",
+                _ => ""
+            };
+
+            JS.InvokeAsync<string>("Test", $"piece-{turn}");
+        } catch (ArgumentException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+    
+    void ResetGame()
+    {
+        State.ResetBoard();
+        winnerMessage = string.Empty;
+        errorMessage = string.Empty;
+        pieces = new string[42];
+    }
+    
+    private string CurrentTurn => (winnerMessage == string.Empty) ? $"Player {State.PlayerTurn}'s Turn" : "";
+
+    private string ResetStyle => (winnerMessage == string.Empty) ? "display: none;" : "";
+}
+
+<script src="js/Board.js"></script>

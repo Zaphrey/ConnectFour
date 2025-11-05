@@ -1,0 +1,35 @@
+
+.color-picker[b-aubb0d2po7] {
+    display: block;
+}
+
+.color-picker div[b-aubb0d2po7] {
+    aspect-ratio: 1;
+    width: 12em;
+}
+
+.color-picker label[b-aubb0d2po7] {
+    display: block;
+    width: calc(12em - 3em);
+    margin-bottom: 2em;
+}
+
+.mixed-input[b-aubb0d2po7] {
+    width: calc(12em - 3em);
+    height: 1em;
+    display: grid;
+    grid-template-columns: 1fr 4ch;
+}
+
+.mixed-input input[type="range"][b-aubb0d2po7] {
+    grid-column: 1 / 2;
+    width: 100%;
+}
+
+.mixed-input input[type="number"][b-aubb0d2po7] {
+    grid-column: 2 / 3;
+    width: 100%;
+    -webkit-appearance: textfield;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
